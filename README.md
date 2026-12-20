@@ -40,6 +40,12 @@ node tools/embed-photo.js .\my-photo.jpg
 
 Calibration is recommended because eye positions differ slightly between the two uploaded photographs.
 
+## Original photo preview and eye tracking
+
+After you choose or drop a photo, a small **Original Photo** preview appears in the top-left corner. Use the − / + control to collapse or expand it. The preview is local to your browser; the photo is not uploaded to a server.
+
+Eye tracking now responds more directly to pointer movement and uses frame-rate-independent smoothing for a steadier, more natural gaze. Press **C** to calibrate the eye positions for the selected photo.
+
 ## Controls
 
 | Input | Action |
