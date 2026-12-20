@@ -159,3 +159,10 @@ body[data-theme="paper"] { background: #f2f2f2; }
   #creative-studio { top:auto; right:8px; bottom:8px; width:min(280px, calc(100vw - 16px)); max-height:58vh; }
   .studio-body { max-height:calc(58vh - 48px); }
 }
+
+/* 3D particle effect layer sits above the portrait but below the UI. */
+.particle-overlay {
+  position: fixed; inset: 0; z-index: 15; display: block;
+  pointer-events: none; background: transparent;
+}
+#portrait { transform-style: preserve-3d; backface-visibility: visible; }
