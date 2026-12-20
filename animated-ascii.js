@@ -13,7 +13,8 @@
 
   // ---------- Settings you can tweak ----------
   // Light → dense. Plain keyboard characters, sorted by how much "ink" they use.
-  const RAMP = "  .:-~=+*?!7%8@0";   // a space means "leave this spot black"
+  let RAMP = "  .:-~=+*?!7%8@0";
+  const FULL_RAMP = RAMP;   // a space means "leave this spot black"
   const BG_RAMP = " .,:;~-";           // characters for the drifting backdrop
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
@@ -385,7 +386,7 @@
     lastFrameTime = now;
     const W = window.innerWidth, H = window.innerHeight;
     const t = (now - startTime) / 1000;
-    const motion = calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1;   // hold still during set-up
+    const motion = (calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1) * (window.ASCII_STUDIO_SPEED || 1);   // hold still during set-up
     const dark = theme === "dark";
     const S = stage;
 
@@ -852,6 +853,22 @@
   });
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 150); });
+
+  // Small public bridge for the optional Creative Studio UI.
+  window.ASCII_STUDIO = {
+    loadFile,
+    setDensity(value) {
+      const amount = clamp(Number(value) || 1, 0.45, 1.5);
+      const count = Math.max(5, Math.round(FULL_RAMP.length * amount));
+      RAMP = FULL_RAMP.slice(0, count);
+      if (image) build();
+    },
+    setSpeed(value) {
+      window.ASCII_STUDIO_SPEED = clamp(Number(value) || 1, 0.2, 2.5);
+    },
+    replay() { startTime = performance.now(); },
+    getCanvas() { return canvas; }
+  };
 
   build();   // size the canvas right away, even before a photo is chosen
   if (window.PORTRAIT_SRC) load(window.PORTRAIT_SRC);
