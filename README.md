@@ -66,3 +66,25 @@ Eye tracking now responds more directly to pointer movement and uses frame-rate-
 ## Credits and license
 
 The animation engine is based on the MIT-licensed source project linked above. See `LICENSE` for the original license text.
+
+
+## Creative Studio
+
+The Creative Studio panel adds browser-side controls and optional live-input tools:
+
+- Visual modes: Original, Neon, Cyberpunk, Matrix, Glitch, Monochrome, Dream and Invert.
+- Character-density and animation-speed controls, plus portrait scaling.
+- Color palette and backdrop presets.
+- Two-photo blend: select a second photo and blend it with the currently loaded source.
+- Text artwork: create an abstract text-based artwork from a phrase or name.
+- Webcam mirror: periodically converts camera snapshots into ASCII; requires camera permission.
+- Sound-reactive glow: microphone input modulates the canvas brightness; requires microphone permission.
+- Export a PNG artwork or record a short WebM clip where supported.
+
+The camera and microphone features require HTTPS or localhost and explicit browser permission. The webcam mode uses periodic snapshots rather than continuous per-frame video conversion. The two-photo feature creates a blended source image; it is not a frame-by-frame animated morph. The text-art tool creates a typographic artwork, not a semantic portrait of a person's face.
+
+## Creative Studio controls
+
+Use the panel at the top-right on desktop (bottom-right on smaller screens). Collapse it with the − button. Browser permissions are requested only when you activate the relevant webcam or microphone control.
+
+The app remains client-side: selected photos and live media are processed in the browser and are not uploaded to a server by this project.
