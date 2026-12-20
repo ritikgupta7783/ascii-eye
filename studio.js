@@ -139,6 +139,91 @@
     } catch (_) { status("Microphone permission was denied or unavailable."); }
   });
 
+
+  // 3D particle surface: sample the rendered portrait into depth-bearing points,
+  // rotate them in 3D space, then animate a radial explosion and reconstruction.
+  let particleCanvas = null, particleRaf = 0, particleActive = false;
+  let rotationX = -5, rotationY = 0, autoRotate = false, autoRaf = 0;
+  function set3DRotation() {
+    canvas.style.transformOrigin = "50% 50%";
+    canvas.style.transform = "perspective(1100px) rotateX(" + rotationX + "deg) rotateY(" + rotationY + "deg)";
+    canvas.style.willChange = "transform";
+  }
+  const threeD = section("3D PORTRAIT");
+  const rotX = $("input", {type:"range",min:"-65",max:"65",step:"1",value:String(rotationX)});
+  field(threeD,"Tilt up / down",rotX);
+  rotX.addEventListener("input",()=>{rotationX=Number(rotX.value);set3DRotation();});
+  const rotY = $("input", {type:"range",min:"-85",max:"85",step:"1",value:"0"});
+  field(threeD,"Rotate left / right",rotY);
+  rotY.addEventListener("input",()=>{rotationY=Number(rotY.value);set3DRotation();});
+  const spinButton=button(threeD,"Start 3D auto-rotation",()=>{
+    autoRotate=!autoRotate;spinButton.textContent=autoRotate?"Stop 3D auto-rotation":"Start 3D auto-rotation";
+    if(autoRotate){let last=performance.now();const spin=now=>{if(!autoRotate)return;const dt=Math.min(50,now-last);last=now;rotationY=(rotationY+dt*.018)%360;rotY.value=String(Math.max(-85,Math.min(85,rotationY)));set3DRotation();autoRaf=requestAnimationFrame(spin);};autoRaf=requestAnimationFrame(spin);}else cancelAnimationFrame(autoRaf);
+  });
+  button(threeD,"Reset 3D view",()=>{autoRotate=false;cancelAnimationFrame(autoRaf);rotationX=-5;rotationY=0;rotX.value="-5";rotY.value="0";spinButton.textContent="Start 3D auto-rotation";set3DRotation();});
+  set3DRotation();
+
+  const particles = section("PARTICLE FX");
+  button(particles,"Explode & reconstruct portrait",()=>{
+    if(particleActive)return status("Particle animation is already running.");
+    if(!window.ASCII_STUDIO?.getCanvas())return status("Upload a portrait before starting particle effects.");
+    const source=window.ASCII_STUDIO.getCanvas();
+    const maxW=170,maxH=170,scale=Math.min(maxW/source.width,maxH/source.height,1);
+    const sw=Math.max(1,Math.floor(source.width*scale)),sh=Math.max(1,Math.floor(source.height*scale));
+    const sample=document.createElement("canvas");sample.width=sw;sample.height=sh;
+    const sc=sample.getContext("2d",{willReadFrequently:true});
+    try{sc.drawImage(source,0,0,sw,sh);}catch(_){return status("Could not sample the portrait. Try again.");}
+    let pixels;try{pixels=sc.getImageData(0,0,sw,sh).data;}catch(_){return status("Browser blocked canvas sampling for this image.");}
+    const points=[],cx=sw/2,cy=sh/2,step=1;
+    for(let y=0;y<sh;y+=step)for(let x=0;x<sw;x+=step){
+      const i=(y*sw+x)*4, a=pixels[i+3], lum=(pixels[i]*.299+pixels[i+1]*.587+pixels[i+2]*.114);
+      if(a<100||lum<38)continue;
+      if(points.length>18000)break;
+      const z=(lum/255-.5)*90;
+      points.push({x:x-cx,y:y-cy,z,ox:x-cx,oy:y-cy,oz:z,
+        color:"rgb("+pixels[i]+","+pixels[i+1]+","+pixels[i+2]+")",
+        vx:(x-cx)*(.7+Math.random()*1.2)+(Math.random()-.5)*90,
+        vy:(y-cy)*(.7+Math.random()*1.2)+(Math.random()-.5)*90,
+        vz:(Math.random()-.5)*260,size:1+Math.random()*1.7});
+    }
+    if(!points.length)return status("No visible portrait pixels found. Upload a brighter image.");
+    if(particleCanvas)particleCanvas.remove();
+    particleCanvas=document.createElement("canvas");particleCanvas.className="particle-overlay";
+    particleCanvas.width=window.innerWidth* Math.min(devicePixelRatio||1,2);
+    particleCanvas.height=window.innerHeight* Math.min(devicePixelRatio||1,2);
+    particleCanvas.style.width=window.innerWidth+"px";particleCanvas.style.height=window.innerHeight+"px";
+    document.body.appendChild(particleCanvas);
+    const pc=particleCanvas.getContext("2d");const dpr=Math.min(devicePixelRatio||1,2);
+    const bounds=canvas.getBoundingClientRect();
+    const fit=Math.min(bounds.width/sw,bounds.height/sh);
+    const ox=bounds.left+bounds.width/2,oy=bounds.top+bounds.height/2;
+    const previousOpacity=canvas.style.opacity;canvas.style.opacity="0";
+    particleActive=true;status("Portrait particles are exploding and reconstructing…");
+    const started=performance.now(),duration=4200;
+    const animate=now=>{
+      const elapsed=now-started,progress=Math.min(1,elapsed/duration);
+      const explode=progress<.48?progress/.48:1;
+      const reform=progress<.48?0:(progress-.48)/.52;
+      pc.setTransform(dpr,0,0,dpr,0,0);pc.clearRect(0,0,window.innerWidth,window.innerHeight);
+      pc.fillStyle="rgba(2,5,10,.08)";pc.fillRect(0,0,window.innerWidth,window.innerHeight);
+      const spin=progress*Math.PI*2.1, ax=-.18+Math.sin(spin)*.18, ay=spin;
+      for(const p of points){
+        const k=1-reform;
+        let x=p.ox+(p.vx*explode*k),y=p.oy+(p.vy*explode*k),z=p.oz+(p.vz*explode*k);
+        const x1=x*Math.cos(ay)-z*Math.sin(ay),z1=x*Math.sin(ay)+z*Math.cos(ay);
+        const y1=y*Math.cos(ax)-z1*Math.sin(ax),z2=y*Math.sin(ax)+z1*Math.cos(ax);
+        const perspective=700/(700+z2);
+        const sx=ox+x1*fit*perspective,sy=oy+y1*fit*perspective;
+        pc.globalAlpha=Math.max(.08,1-Math.max(0,explode-.2)*.55);
+        pc.fillStyle=p.color;pc.fillRect(sx,sy,p.size*perspective,p.size*perspective);
+      }
+      pc.globalAlpha=1;
+      if(progress<1){particleRaf=requestAnimationFrame(animate);}
+      else{particleActive=false;particleCanvas?.remove();particleCanvas=null;canvas.style.opacity=previousOpacity;status("Portrait reconstructed.");}
+    };
+    particleRaf=requestAnimationFrame(animate);
+  });
+
   const exportSection = section("EXPORT");
   button(exportSection,"Save artwork as PNG",()=>{
     const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;
