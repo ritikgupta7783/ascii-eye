@@ -381,6 +381,8 @@
   // ---------- Draw one frame ----------
   function frame(now) {
     requestAnimationFrame(frame);
+    deltaTime = Math.max(1, Math.min(50, now - lastFrameTime));
+    lastFrameTime = now;
     const W = window.innerWidth, H = window.innerHeight;
     const t = (now - startTime) / 1000;
     const motion = calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1;   // hold still during set-up
