@@ -658,9 +658,26 @@
   }
 
   // ---------- Loading photos ----------
-  function load(src, newSettings) {
+  // Every selection gets an ID so a slower, older read/load can never replace
+  // the most recently selected photo.
+  let photoLoadId = 0;
+
+  function clearCurrentPortrait() {
+    image = null;
+    cells = [];
+    grid = [];
+    eyes = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const preview = document.getElementById("source-preview");
+    const previewImage = document.getElementById("source-preview-image");
+    if (preview) preview.hidden = true;
+    if (previewImage) previewImage.removeAttribute("src");
+  }
+
+  function load(src, newSettings, loadId = ++photoLoadId) {
     const img = new Image();
     img.onload = () => {
+      if (loadId !== photoLoadId) return; // Ignore an outdated image load.
       image = img;
       if (newSettings) settings = newSettings;
       const preview = document.getElementById("source-preview");
@@ -675,8 +692,12 @@
       startTime = performance.now();
       lastFrameTime = startTime;
       build();
+      showToast("");
     };
-    img.onerror = () => showToast("Could not load that image. Please choose another photo.");
+    img.onerror = () => {
+      if (loadId !== photoLoadId) return;
+      showToast("Could not load that image. Please choose another photo.");
+    };
     img.src = src;
   }
 
@@ -688,14 +709,22 @@
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
+
+    // Clear the previous portrait immediately, not after the new file finishes loading.
+    const loadId = ++photoLoadId;
+    clearCurrentPortrait();
+    if (welcome) welcome.hidden = true;
+    showToast("Loading your photo…");
+
     const reader = new FileReader();
     reader.onload = () => {
+      if (loadId !== photoLoadId) return; // A newer selection was made while reading.
       // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.
       const base = window.PORTRAIT_SETTINGS || {};
-      load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind });
-      if (welcome) welcome.hidden = true;
-      showToast("Photo loaded. Press <b>C</b> and click your eyes and chin to switch on blinking and eye-tracking.");
-      setTimeout(() => { if (!calib) showToast(""); }, 8000);
+      load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind }, loadId);
+    };
+    reader.onerror = () => {
+      if (loadId === photoLoadId) showToast("Could not read that photo. Please choose another image.");
     };
     reader.readAsDataURL(file);
   }
