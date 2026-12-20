@@ -710,7 +710,51 @@
     previewToggle.setAttribute("aria-label", collapsed ? "Expand original photo preview" : "Collapse original photo preview");
   });
   const picker = document.getElementById("picker");
-  if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
+  const replacePhoto = document.getElementById("replace-photo");
+  if (replacePhoto && picker) replacePhoto.addEventListener("click", () => picker.click());
+  if (picker) picker.addEventListener("change", () => {
+    if (picker.files[0]) loadFile(picker.files[0]);
+    picker.value = ""; // selecting the same file again should still reload it
+  });
+
+  // Drag the preview by its title bar; keep it inside the visible window.
+  const dragHandle = document.getElementById("preview-drag-handle");
+  if (preview && dragHandle) {
+    let drag = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem("ascii-preview-position") || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        preview.style.left = Math.max(0, Math.min(window.innerWidth - 70, saved.left)) + "px";
+        preview.style.top = Math.max(0, Math.min(window.innerHeight - 45, saved.top)) + "px";
+        preview.style.right = "auto";
+        preview.style.bottom = "auto";
+      }
+    } catch (_) {}
+    dragHandle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const rect = preview.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+      dragHandle.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    dragHandle.addEventListener("pointermove", (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const left = clamp(drag.left + e.clientX - drag.x, 0, Math.max(0, window.innerWidth - preview.offsetWidth));
+      const top = clamp(drag.top + e.clientY - drag.y, 0, Math.max(0, window.innerHeight - preview.offsetHeight));
+      preview.style.left = left + "px";
+      preview.style.top = top + "px";
+      preview.style.right = "auto";
+      preview.style.bottom = "auto";
+    });
+    const finishDrag = (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      drag = null;
+      const rect = preview.getBoundingClientRect();
+      try { localStorage.setItem("ascii-preview-position", JSON.stringify({ left: rect.left, top: rect.top })); } catch (_) {}
+    };
+    dragHandle.addEventListener("pointerup", finishDrag);
+    dragHandle.addEventListener("pointercancel", finishDrag);
+  }
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
