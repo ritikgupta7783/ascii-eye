@@ -1,0 +1,62 @@
+# A Little Portrait — Interactive ASCII
+
+This is a local browser adaptation of [aiwithaarzoo/animated-ASCII-portrait](https://github.com/aiwithaarzoo/animated-ASCII-portrait).
+
+It uses the reference project's full-window canvas approach: photo-derived coloured ASCII, soft cursor spotlight/ripples, breathing, wind-swayed hair, blinking and cursor-following eyes. The original `animated-ascii.js` is downloaded from the upstream MIT-licensed project by `setup.ps1`.
+
+## Why browser, not terminal?
+The reference is a browser canvas application. A terminal cannot provide the same smooth full-colour per-character animation, full-screen rendering and reliable pointer coordinates. This version keeps the requested experience and runs locally in Chrome/Edge; no photo is uploaded.
+
+## Setup (Windows PowerShell)
+
+1. Extract this folder.
+2. Copy your preferred uploaded photo into the folder and name it `my-photo.jpg`.
+3. Open PowerShell in this folder.
+4. Run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup.ps1
+```
+
+You need Node.js installed only for the one-time image embedding step. No Python environment is needed.
+
+Alternatively, if Node.js is already installed:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/aiwithaarzoo/animated-ASCII-portrait/main/animated-ascii.js -OutFile animated-ascii.js
+node tools/embed-photo.js .\my-photo.jpg
+```
+
+5. Double-click `index.html` to open it in Chrome or Edge.
+
+## Calibrate the face
+
+- Press `C`.
+- Click the centre of the eye on the left of the screen.
+- Click the centre of the eye on the right of the screen.
+- Click the bottom of the chin.
+- Press `D` to inspect the overlay; press it again to hide it.
+
+Calibration is recommended because eye positions differ slightly between the two uploaded photographs.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Move mouse | Eyes follow; subtle light ripple |
+| Click | Ripple |
+| `C` | Calibrate eyes and face |
+| `D` | Debug overlay |
+| `T` | Dark / paper theme |
+| `S` | Save current frame as PNG |
+| `R` | Replay reveal |
+| `Esc` | Cancel calibration |
+
+## Privacy
+
+`my-photo.jpg` and `my-portrait.js` are local files. Keep them out of public GitHub repositories. The app processes the image in your browser.
+
+## Credits and license
+
+The animation engine is based on the MIT-licensed source project linked above. See `LICENSE` for the original license text.
