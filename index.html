@@ -10,6 +10,14 @@
 <body>
   <canvas id="portrait" aria-label="Interactive animated ASCII portrait"></canvas>
 
+  <aside id="source-preview" aria-label="Original source photo" hidden>
+    <div class="preview-heading">
+      <span>ORIGINAL PHOTO</span>
+      <button id="preview-toggle" type="button" aria-label="Collapse original photo preview" aria-expanded="true">−</button>
+    </div>
+    <img id="source-preview-image" alt="Original photo used to create the ASCII portrait" />
+  </aside>
+
   <div id="welcome">
     <h1>A LITTLE PORTRAIT</h1>
     <p>A photograph, made of characters. A gaze that follows yours.</p>
