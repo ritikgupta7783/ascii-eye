@@ -37,6 +37,8 @@
   let mouseRadius = 180;
   let grain = null;
   let startTime = performance.now();
+  let lastFrameTime = startTime;
+  let deltaTime = 16.67;
   let debug = false;
 
   // Mouse: raw position, a smoothed position that glides after it, and a 0..1
@@ -434,9 +436,12 @@
     const eyeMidX = offsetX + (eyes.length ? eyes.reduce((s, e) => s + e.cx, 0) / eyes.length : 0) * cellW;
     const eyeMidY = offsetY + (eyes.length ? eyes[0].cy : 0) * cellH;
     const wanderX = Math.sin(t * 0.4) * 0.4, wanderY = Math.sin(t * 0.3) * 0.2;
-    const targetX = wanderX + (clamp((mx - eyeMidX) / 300, -1, 1) - wanderX) * pres;
-    const targetY = wanderY + (clamp((my - eyeMidY) / 300, -1, 1) - wanderY) * pres;
-    gaze.x += (targetX - gaze.x) * 0.08; gaze.y += (targetY - gaze.y) * 0.08;
+    // Use a time-based response so gaze tracking feels consistent across frame rates.
+    const targetX = wanderX + (clamp((mx - eyeMidX) / 230, -1, 1) - wanderX) * pres;
+    const targetY = wanderY + (clamp((my - eyeMidY) / 185, -1, 1) - wanderY) * pres;
+    const gazeEase = 1 - Math.exp(-Math.min( deltaTime, 50) / 1000 * 11);
+    gaze.x += (targetX - gaze.x) * gazeEase;
+    gaze.y += (targetY - gaze.y) * gazeEase;
     const blink = blinkAmount(t);
     const wind = settings.wind || { x: 1, y: 0 };
     const chestX = offsetX + cols * cellW * 0.5;
@@ -656,9 +661,20 @@
     img.onload = () => {
       image = img;
       if (newSettings) settings = newSettings;
+      const preview = document.getElementById("source-preview");
+      const previewImage = document.getElementById("source-preview-image");
+      if (preview && previewImage) {
+        previewImage.src = src;
+        preview.hidden = false;
+        preview.classList.remove("is-collapsed");
+        const toggle = document.getElementById("preview-toggle");
+        if (toggle) { toggle.textContent = "−"; toggle.setAttribute("aria-expanded", "true"); }
+      }
       startTime = performance.now();
+      lastFrameTime = startTime;
       build();
     };
+    img.onerror = () => showToast("Could not load that image. Please choose another photo.");
     img.src = src;
   }
 
@@ -683,6 +699,14 @@
   }
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+  const preview = document.getElementById("source-preview");
+  const previewToggle = document.getElementById("preview-toggle");
+  if (preview && previewToggle) previewToggle.addEventListener("click", () => {
+    const collapsed = preview.classList.toggle("is-collapsed");
+    previewToggle.textContent = collapsed ? "+" : "−";
+    previewToggle.setAttribute("aria-expanded", String(!collapsed));
+    previewToggle.setAttribute("aria-label", collapsed ? "Expand original photo preview" : "Collapse original photo preview");
+  });
   const picker = document.getElementById("picker");
   if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
 
