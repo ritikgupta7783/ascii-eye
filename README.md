@@ -88,3 +88,10 @@ The camera and microphone features require HTTPS or localhost and explicit brows
 Use the panel at the top-right on desktop (bottom-right on smaller screens). Collapse it with the − button. Browser permissions are requested only when you activate the relevant webcam or microphone control.
 
 The app remains client-side: selected photos and live media are processed in the browser and are not uploaded to a server by this project.
+
+
+### 3D rotation and particle reconstruction
+
+- **3D Portrait** provides perspective tilt controls, left/right rotation, auto-rotation and reset. The portrait is rendered as a perspective-transformed canvas plane.
+- **Particle FX** samples the current rendered canvas into colored points, gives the points depth and 3D rotation, explodes them outward, and animates them back into their original portrait positions.
+- Particle FX temporarily hides the main canvas and restores it after reconstruction. The effect is local to the browser and does not upload the image.
