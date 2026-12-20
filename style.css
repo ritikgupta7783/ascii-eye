@@ -103,12 +103,15 @@ body[data-theme="paper"] { background: #f2f2f2; }
 }
 #source-preview[hidden] { display: none; }
 .preview-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
-#preview-toggle {
-  width:22px; height:22px; border:1px solid rgba(255,255,255,.28);
+#preview-drag-handle { flex:1; cursor:grab; touch-action:none; }
+#preview-drag-handle:active { cursor:grabbing; }
+.preview-actions { display:flex; align-items:center; gap:5px; }
+#replace-photo, #preview-toggle {
+  width:24px; height:22px; border:1px solid rgba(255,255,255,.28);
   border-radius:6px; background:rgba(255,255,255,.08); color:#fff;
-  font:16px/1 ui-monospace,monospace; cursor:pointer;
+  font:15px/1 ui-monospace,monospace; cursor:pointer;
 }
-#preview-toggle:hover { background:rgba(255,255,255,.2); }
+#replace-photo:hover, #preview-toggle:hover { background:rgba(255,255,255,.2); }
 #source-preview-image {
   display:block; width:100%; max-height:170px; object-fit:contain;
   border-radius:7px; background:rgba(255,255,255,.04);
