@@ -12,8 +12,11 @@
 
   <aside id="source-preview" aria-label="Original source photo" hidden>
     <div class="preview-heading">
-      <span>ORIGINAL PHOTO</span>
-      <button id="preview-toggle" type="button" aria-label="Collapse original photo preview" aria-expanded="true">−</button>
+      <span id="preview-drag-handle" title="Drag to move preview">ORIGINAL PHOTO · DRAG</span>
+      <div class="preview-actions">
+        <button id="replace-photo" type="button" aria-label="Choose another photo" title="Choose another photo">↻</button>
+        <button id="preview-toggle" type="button" aria-label="Collapse original photo preview" aria-expanded="true">−</button>
+      </div>
     </div>
     <img id="source-preview-image" alt="Original photo used to create the ASCII portrait" />
   </aside>
